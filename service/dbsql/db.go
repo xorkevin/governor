@@ -89,22 +89,22 @@ func (e errUnique) Error() string {
 	return "Unique constraint violated"
 }
 
-func errWithKind(err error, kind error, msg string) error {
-	return kerrors.New(kerrors.OptInner(err), kerrors.OptKind(ErrNotFound), kerrors.OptMsg("Not found"), kerrors.OptSkip(2))
+func errWithKind(err error, kind error, msg string, skip int) error {
+	return kerrors.New(kerrors.OptInner(err), kerrors.OptKind(kind), kerrors.OptMsg(msg), kerrors.OptSkip(1+skip))
 }
 
 func wrapDBErr(err error, fallbackmsg string) error {
 	if errors.Is(err, sql.ErrNoRows) {
-		return errWithKind(err, ErrNotFound, "Not found")
+		return errWithKind(err, ErrNotFound, "Not found", 1)
 	}
 	var perr *pq.Error
 	if errors.As(err, &perr) {
 		switch perr.Code {
 		case "23505": // unique_violation
-			return errWithKind(err, ErrUnique, "Unique constraint violated")
+			return errWithKind(err, ErrUnique, "Unique constraint violated", 1)
 		}
 	}
-	return errWithKind(err, nil, fallbackmsg)
+	return errWithKind(err, nil, fallbackmsg, 1)
 }
 
 func (s *Service) Init(ctx context.Context, r governor.ConfigReader, kit governor.ServiceKit) error {
