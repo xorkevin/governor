@@ -37,12 +37,12 @@ func New() (*UID, error) {
 		return nil, kerrors.WithKind(err, ErrRand, "Failed reading crypto/rand")
 	}
 	now := uint64(time.Now().Round(0).UnixMilli())
-	u.u[0] = byte(now)
-	u.u[1] = byte(now >> 8)
-	u.u[2] = byte(now >> 16)
-	u.u[3] = byte(now >> 24)
-	u.u[4] = byte(now >> 32)
-	u.u[5] = byte(now >> 40)
+	u.u[0] = byte(now >> 40)
+	u.u[1] = byte(now >> 32)
+	u.u[2] = byte(now >> 24)
+	u.u[3] = byte(now >> 16)
+	u.u[4] = byte(now >> 8)
+	u.u[5] = byte(now)
 	return u, nil
 }
 
